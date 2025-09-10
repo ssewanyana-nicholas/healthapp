@@ -1,50 +1,40 @@
-# Welcome to your Expo app 👋
+# Overview
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+As a software engineer, I am building a small, end‑to‑end mobile product to deepen my skills in modern React Native development—focusing on navigation with Expo Router, type‑safe state, local persistence, accessible UI, and clean component architecture. This project helps me practice shipping a focused MVP quickly while maintaining code quality and clarity.
 
-## Get started
+The Health App is a minimal doctor‑appointment scheduler. Users can:
+- Browse a list of doctors (name, specialty, rating)
+- View doctor details and available time slots
+- Book an appointment
+- See upcoming appointments
+- Reschedule or cancel existing bookings
 
-1. Install dependencies
+The MVP uses mock data and local storage (AsyncStorage) so it can be completed in about two weeks without a backend, keeping the scope simple and maintainable.
 
-   ```bash
-   npm install
-   ```
+Purpose: deliver a lightweight scheduling experience and demonstrate clear patterns (data models, storage, navigation, state) that are easy to extend later with authentication, real APIs, and notifications.
 
-2. Start the app
+[Software Demo Video](https://youtu.be/uiRkMvUXVEs)
 
-   ```bash
-   npx expo start
-   ```
+# Development Environment
 
-In the output, you'll find options to open the app in a
+Tools used:
+- Node.js LTS and npm
+- Expo (React Native runtime and dev tools)
+- Expo Router (tabs-based navigation)
+- TypeScript
+- AsyncStorage for local persistence
+- VS Code
+- Android Emulator / iOS Simulator or Expo Go
+- Git and GitHub
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+Programming language:
+- TypeScript with React Native (TSX components). Styling via React Native StyleSheet. Data stored as JSON using AsyncStorage.
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+# Useful Websites
 
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- Expo Documentation — https://docs.expo.dev/
+- React Native Docs — https://reactnative.dev/docs/getting-started
+- TypeScript Docs — https://www.typescriptlang.org/docs/
+- Expo Router — https://expo.dev/router
+- AsyncStorage — https://react-native-async-storage.github.io/async-storage/
+- React (Hooks) — https://react.dev/reference/react

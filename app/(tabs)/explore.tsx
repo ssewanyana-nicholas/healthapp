@@ -1,110 +1,115 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
-
-import { Collapsible } from '@/components/Collapsible';
-import { ExternalLink } from '@/components/ExternalLink';
-import ParallaxScrollView from '@/components/ParallaxScrollView';
-import { ThemedText } from '@/components/ThemedText';
+import { useEffect, useState } from 'react';
+import { StyleSheet, FlatList, View, Text, Button, Alert } from 'react-native';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { ThemedView } from '@/components/ThemedView';
-import { IconSymbol } from '@/components/ui/IconSymbol';
+import { ThemedText } from '@/components/ThemedText';
+import { getAppointments, updateAppointment } from '@/lib/storage';
+import { Appointment } from '@/models/types';
+import { mockDoctors } from '@/models/data';
 
-export default function TabTwoScreen() {
+export default function AppointmentsScreen() {
+  const [appointments, setAppointments] = useState<Appointment[]>([]);
+  const router = useRouter();
+
+  const loadAppointments = async () => {
+    const data = await getAppointments();
+    setAppointments(data.filter(a => a.status === 'booked').sort((a, b) => new Date(a.dateTime).getTime() - new Date(b.dateTime).getTime()));
+  };
+
+  useFocusEffect(() => {
+    loadAppointments();
+  });
+
+  const handleCancel = async (appointment: Appointment) => {
+    Alert.alert(
+      'Cancel Appointment',
+      'Are you sure you want to cancel this appointment?',
+      [
+        { text: 'No', style: 'cancel' },
+        {
+          text: 'Yes',
+          onPress: async () => {
+            const updated = { ...appointment, status: 'cancelled' as const };
+            await updateAppointment(updated);
+            loadAppointments();
+          },
+        },
+      ]
+    );
+  };
+
+  const handleReschedule = (appointment: Appointment) => {
+    (router as any).push(`/doctor/${appointment.doctorId}`);
+  };
+
+  const renderAppointment = ({ item }: { item: Appointment }) => {
+    const doctor = mockDoctors.find(d => d.id === item.doctorId);
+    return (
+      <View style={styles.appointmentItem}>
+        <Text style={styles.doctorName}>Dr. {doctor?.name}</Text>
+        <Text style={styles.details}>Specialty: {doctor?.specialty}</Text>
+        <Text style={styles.details}>Location: {doctor?.location}</Text>
+        <Text style={styles.date}>📅 {new Date(item.dateTime).toLocaleString()}</Text>
+        <View style={styles.buttonContainer}>
+          <Button title="Reschedule" onPress={() => handleReschedule(item)} color="#007AFF" />
+          <Button title="Cancel" onPress={() => handleCancel(item)} color="#FF3B30" />
+        </View>
+      </View>
+    );
+  };
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
-      headerImage={
-        <IconSymbol
-          size={310}
-          color="#808080"
-          name="chevron.left.forwardslash.chevron.right"
-          style={styles.headerImage}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Explore</ThemedText>
-      </ThemedView>
-      <ThemedText>This app includes example code to help you get started.</ThemedText>
-      <Collapsible title="File-based routing">
-        <ThemedText>
-          This app has two screens:{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/explore.tsx</ThemedText>
-        </ThemedText>
-        <ThemedText>
-          The layout file in <ThemedText type="defaultSemiBold">app/(tabs)/_layout.tsx</ThemedText>{' '}
-          sets up the tab navigator.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/router/introduction">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Android, iOS, and web support">
-        <ThemedText>
-          You can open this project on Android, iOS, and the web. To open the web version, press{' '}
-          <ThemedText type="defaultSemiBold">w</ThemedText> in the terminal running this project.
-        </ThemedText>
-      </Collapsible>
-      <Collapsible title="Images">
-        <ThemedText>
-          For static images, you can use the <ThemedText type="defaultSemiBold">@2x</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">@3x</ThemedText> suffixes to provide files for
-          different screen densities
-        </ThemedText>
-        <Image source={require('@/assets/images/react-logo.png')} style={{ alignSelf: 'center' }} />
-        <ExternalLink href="https://reactnative.dev/docs/images">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Custom fonts">
-        <ThemedText>
-          Open <ThemedText type="defaultSemiBold">app/_layout.tsx</ThemedText> to see how to load{' '}
-          <ThemedText style={{ fontFamily: 'SpaceMono' }}>
-            custom fonts such as this one.
-          </ThemedText>
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/versions/latest/sdk/font">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Light and dark mode components">
-        <ThemedText>
-          This template has light and dark mode support. The{' '}
-          <ThemedText type="defaultSemiBold">useColorScheme()</ThemedText> hook lets you inspect
-          what the user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Animations">
-        <ThemedText>
-          This template includes an example of an animated component. The{' '}
-          <ThemedText type="defaultSemiBold">components/HelloWave.tsx</ThemedText> component uses
-          the powerful <ThemedText type="defaultSemiBold">react-native-reanimated</ThemedText>{' '}
-          library to create a waving hand animation.
-        </ThemedText>
-        {Platform.select({
-          ios: (
-            <ThemedText>
-              The <ThemedText type="defaultSemiBold">components/ParallaxScrollView.tsx</ThemedText>{' '}
-              component provides a parallax effect for the header image.
-            </ThemedText>
-          ),
-        })}
-      </Collapsible>
-    </ParallaxScrollView>
+    <ThemedView style={styles.container}>
+      <ThemedText type="title">My Appointments</ThemedText>
+      <FlatList
+        data={appointments}
+        keyExtractor={(item) => item.id}
+        renderItem={renderAppointment}
+        ListEmptyComponent={<ThemedText style={styles.emptyText}>No upcoming appointments</ThemedText>}
+      />
+    </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
-  headerImage: {
-    color: '#808080',
-    bottom: -90,
-    left: -35,
-    position: 'absolute',
+  container: {
+    flex: 1,
+    padding: 16,
   },
-  titleContainer: {
+  appointmentItem: {
+    padding: 16,
+    marginVertical: 8,
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  doctorName: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 4,
+  },
+  details: {
+    fontSize: 14,
+    color: '#666',
+    marginBottom: 2,
+  },
+  date: {
+    fontSize: 16,
+    fontWeight: '600',
+    marginBottom: 12,
+  },
+  buttonContainer: {
     flexDirection: 'row',
-    gap: 8,
+    justifyContent: 'space-between',
+  },
+  emptyText: {
+    textAlign: 'center',
+    marginTop: 50,
+    fontSize: 16,
+    color: '#999',
   },
 });

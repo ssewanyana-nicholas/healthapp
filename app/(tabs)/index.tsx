@@ -1,18 +1,24 @@
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { StyleSheet, FlatList, TouchableOpacity, TextInput } from 'react-native';
-import { ThemedView } from '@/components/ThemedView';
-import { ThemedText } from '@/components/ThemedText';
-import { mockDoctors } from '@/models/data';
-import { Doctor } from '@/models/types';
+import { useRouter } from "expo-router";
+import { useState } from "react";
+import {
+  StyleSheet,
+  FlatList,
+  TouchableOpacity,
+  TextInput,
+} from "react-native";
+import { ThemedView } from "@/components/ThemedView";
+import { ThemedText } from "@/components/ThemedText";
+import { mockDoctors } from "@/models/data";
+import { Doctor } from "@/models/types";
 
 export default function HomeScreen() {
   const router = useRouter();
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState("");
 
-  const filteredDoctors = mockDoctors.filter(doctor =>
-    doctor.name.toLowerCase().includes(search.toLowerCase()) ||
-    doctor.specialty.toLowerCase().includes(search.toLowerCase())
+  const filteredDoctors = mockDoctors.filter(
+    (doctor) =>
+      doctor.name.toLowerCase().includes(search.toLowerCase()) ||
+      doctor.specialty.toLowerCase().includes(search.toLowerCase())
   );
 
   const renderDoctor = ({ item }: { item: Doctor }) => (
@@ -52,7 +58,7 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     height: 40,
-    borderColor: '#ccc',
+    borderColor: "#ccc",
     borderWidth: 1,
     borderRadius: 8,
     paddingHorizontal: 10,
@@ -61,12 +67,9 @@ const styles = StyleSheet.create({
   doctorItem: {
     padding: 16,
     marginVertical: 8,
-    backgroundColor: '#f9f9f9',
+    backgroundColor: "#f9f9f9",
     borderRadius: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
+    boxShadow: "0 2px 3.84px rgba(0, 0, 0, 0.25)",
+    elevation: 5, // Keep elevation for Android
   },
 });

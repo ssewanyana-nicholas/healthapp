@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { StyleSheet, FlatList, View, Text, Button, Alert } from 'react-native';
+import { useState, useCallback } from 'react';
+import { StyleSheet, FlatList, View, Text, Button, Alert, ActivityIndicator, RefreshControl } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { ThemedView } from '@/components/ThemedView';
 import { ThemedText } from '@/components/ThemedText';
@@ -9,16 +9,36 @@ import { mockDoctors } from '@/models/data';
 
 export default function AppointmentsScreen() {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const router = useRouter();
 
-  const loadAppointments = async () => {
-    const data = await getAppointments();
-    setAppointments(data.filter(a => a.status === 'booked').sort((a, b) => new Date(a.dateTime).getTime() - new Date(b.dateTime).getTime()));
-  };
+  const loadAppointments = useCallback(async () => {
+    try {
+      const data = await getAppointments();
+      const upcoming = data
+        .filter(a => a.status === 'booked' && new Date(a.dateTime) > new Date())
+        .sort((a, b) => new Date(a.dateTime).getTime() - new Date(b.dateTime).getTime());
+      setAppointments(upcoming);
+    } catch (error) {
+      console.error('Error loading appointments:', error);
+      Alert.alert('Error', 'Failed to load appointments');
+    }
+  }, []);
 
-  useFocusEffect(() => {
-    loadAppointments();
-  });
+  const handleLoad = useCallback(async () => {
+    setLoading(true);
+    await loadAppointments();
+    setLoading(false);
+  }, [loadAppointments]);
+
+  const handleRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await loadAppointments();
+    setRefreshing(false);
+  }, [loadAppointments]);
+
+  useFocusEffect(handleLoad);
 
   const handleCancel = async (appointment: Appointment) => {
     Alert.alert(
@@ -29,9 +49,15 @@ export default function AppointmentsScreen() {
         {
           text: 'Yes',
           onPress: async () => {
-            const updated = { ...appointment, status: 'cancelled' as const };
-            await updateAppointment(updated);
-            loadAppointments();
+            try {
+              const updated = { ...appointment, status: 'cancelled' as const };
+              await updateAppointment(updated);
+              // Immediately remove from local state
+              setAppointments(prev => prev.filter(a => a.id !== appointment.id));
+              Alert.alert('Success', 'Appointment cancelled');
+            } catch (error) {
+              Alert.alert('Error', 'Failed to cancel appointment');
+            }
           },
         },
       ]
@@ -44,11 +70,13 @@ export default function AppointmentsScreen() {
 
   const renderAppointment = ({ item }: { item: Appointment }) => {
     const doctor = mockDoctors.find(d => d.id === item.doctorId);
+    if (!doctor) return null;
+
     return (
       <View style={styles.appointmentItem}>
-        <Text style={styles.doctorName}>Dr. {doctor?.name}</Text>
-        <Text style={styles.details}>Specialty: {doctor?.specialty}</Text>
-        <Text style={styles.details}>Location: {doctor?.location}</Text>
+        <Text style={styles.doctorName}>Dr. {doctor.name}</Text>
+        <Text style={styles.details}>Specialty: {doctor.specialty}</Text>
+        <Text style={styles.details}>Location: {doctor.location}</Text>
         <Text style={styles.date}>📅 {new Date(item.dateTime).toLocaleString()}</Text>
         <View style={styles.buttonContainer}>
           <Button title="Reschedule" onPress={() => handleReschedule(item)} color="#007AFF" />
@@ -61,12 +89,17 @@ export default function AppointmentsScreen() {
   return (
     <ThemedView style={styles.container}>
       <ThemedText type="title">My Appointments</ThemedText>
-      <FlatList
-        data={appointments}
-        keyExtractor={(item) => item.id}
-        renderItem={renderAppointment}
-        ListEmptyComponent={<ThemedText style={styles.emptyText}>No upcoming appointments</ThemedText>}
-      />
+      {loading ? (
+        <ActivityIndicator size="large" color="#007AFF" style={styles.loading} />
+      ) : (
+        <FlatList
+          data={appointments}
+          keyExtractor={(item) => item.id}
+          renderItem={renderAppointment}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
+          ListEmptyComponent={<ThemedText style={styles.emptyText}>No upcoming appointments</ThemedText>}
+        />
+      )}
     </ThemedView>
   );
 }
@@ -81,10 +114,6 @@ const styles = StyleSheet.create({
     marginVertical: 8,
     backgroundColor: '#fff',
     borderRadius: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
     elevation: 3,
   },
   doctorName: {
@@ -111,5 +140,10 @@ const styles = StyleSheet.create({
     marginTop: 50,
     fontSize: 16,
     color: '#999',
+  },
+  loading: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });

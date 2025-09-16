@@ -24,7 +24,7 @@ The purpose of creating this app is to deliver a practical healthcare scheduling
 
 ## Software Demo Video
 
-[Insert demonstration video link here]
+https://youtu.be/xrG97Oja-Fk 
 
 ## Development Environment
 
